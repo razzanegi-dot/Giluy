@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Untuk Audrey best my gweh friend teman</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { margin: 0; background: #000; overflow: hidden; font-family: Arial; }
+    canvas { display: block; }
+    #teks {
+      position: absolute; top: 15%; left: 50%;
+      transform: translateX(-50%); color: #ff4da6;
+      font-size: 22px; text-align: center; font-weight: bold;
+      text-shadow: 0 0 15px #ff4da6, 0 0 30px #ff0080; z-index: 10;
+    }
+    #matrix {
+      position: absolute; top: 0; left: 0; z-index: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div id="teks">
+  HAPPY BIRTHDAY AUDREY ❤️<br>
+  Semoga Panjang Umur & Sehat Selalu<br>
+  04-08-2026 🎉 00.00
+</div>
+
+  <script async src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // === 1. MATRIX RAIN BACKGROUND ===
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const letters = 'HBD<3AUDREY26';
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0F0'; // Warna ijo matrix
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 35);
+
+    // === 2. 3D GALAXY HEART ===
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); // alpha: true biar matrix keliatan
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.domElement.style.position = 'absolute';
+    renderer.domElement.style.top = '0';
+    renderer.domElement.style.zIndex = '1';
+    document.body.appendChild(renderer.domElement);
+
+    // Bintang
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 4000;
+    const starPos = new Float32Array(starCount * 3);
+    for(let i = 0; i < starCount * 3; i++) {
+      starPos[i] = (Math.random() - 0.5) * 15;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({color: 0xffffff, size: 0.015});
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    // Hati 3D
+    const heartShape = new THREE.Shape();
+    heartShape.moveTo(0, -0.8);
+    heartShape.bezierCurveTo(-1.5, -0.8, -0.5, -2.5, -0.8, 0.8);
+    heartShape.bezierCurveTo(0.1, 1.5, -0.5, 2.0, 0, 1.2);
+    heartShape.bezierCurveTo(0.5, 2.0, -0.1, 1.5, 0.8, 0.8);
+    heartShape.bezierCurveTo(0.5, -2.5, 1.5, -0.8, 0, -0.8);
+    const extrudeSettings = { depth: 0.3, bevelEnabled: true, bevelSegments: 2, steps: 2, bevelSize: 0.1, bevelThickness: 0.1 };
+    const heartGeo = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+    const heartMat = new THREE.MeshBasicMaterial({ color: 0xff0080 });
+    const heart = new THREE.Mesh(heartGeo, heartMat);
+    heart.scale.set(0.6, 0.6, 0.6);
+    scene.add(heart);
+
+    // FOTO MUTEER - GANTI LINK DI SINI
+    const fotoLinks = [
+      'https://i.imgur.com/uaFGGuf.jpeg',
+      'https://i.imgur.com/LG7cGnb.jpeg',
+      'https://i.imgur.com/ULxewUe.jpeg',
+      'https://i.imgur.com/jBV3Yjk.jpeg',
+      'https://i.imgur.com/gqlDGe9.jpeg',
+      'https://i.imgur.com/LG7cGnb.jpeg',
+    ];
+
+    const loader = new THREE.TextureLoader();
+    const fotoMesh = [];
+    fotoLinks.forEach((url, i) => {
+      loader.load(url, (texture) => {
+        const fotoMat = new THREE.SpriteMaterial({ map: texture });
+        const sprite = new THREE.Sprite(fotoMat);
+        sprite.scale.set(0.7, 0.7, 1);
+        const angle = (i / fotoLinks.length) * Math.PI * 2;
+        sprite.userData = { angle: angle, radius: 2.8, speed: 0.008 };
+        scene.add(sprite);
+        fotoMesh.push(sprite);
+      });
+    });
+
+    camera.position.z = 6;
+
+    // ANIMATE
+    function animate() {
+      requestAnimationFrame(animate);
+      stars.rotation.y += 0.0003;
+      heart.rotation.y += 0.01;
+      heart.rotation.x = Math.sin(Date.now() * 0.001) * 0.2;
+
+      fotoMesh.forEach(sprite => {
+        sprite.userData.angle += sprite.userData.speed;
+        sprite.position.x = Math.cos(sprite.userData.angle) * sprite.userData.radius;
+        sprite.position.z = Math.sin(sprite.userData.angle) * sprite.userData.radius;
+        sprite.position.y = Math.sin(sprite.userData.angle * 3) * 0.4;
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // RESPONSIVE
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
